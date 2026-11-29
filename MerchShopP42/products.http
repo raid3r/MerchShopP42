@@ -1,0 +1,21 @@
+@host = https://localhost:7163
+
+### Get all available products
+GET {{host}}/api/products
+
+
+
+#### Get product by id
+GET {{host}}/api/products/1
+
+
+
+###
+
+GET {{host}}/api/test
+
+
+###
+
+GET {{host}}/api/test
+X-Role: Admin

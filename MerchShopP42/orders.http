@@ -1,0 +1,35 @@
+@host = https://localhost:7163
+
+
+## POST /api/orders — створює порожній кошик, повертає 201 і його id
+## GET /api/orders/{id} — перегляд кошика (OrderDto): позиції з назвою, кількістю, ціною та сумою рядка + загальна сума
+## POST /api/orders/{id}/items — тіло { "productId": 3, "quantity": 2 }. Якщо товар уже є в кошику, збільшити кількість
+## DELETE /api/orders/{id}/items/{productId} — прибрати позицію з кошика
+
+# Створення порожнього кошика
+POST {{host}}/api/orders
+
+
+### Перегляд кошика
+GET {{host}}/api/orders/2
+
+
+### Додавання товару в кошик
+POST {{host}}/api/orders/1/items
+Content-Type: application/json
+
+{
+  "productId": 11,
+  "quantity": -1
+}
+
+
+### Видалення товару з кошика
+DELETE {{host}}/api/orders/1/items/11
+
+#### Очистка кошика
+POST {{host}}/api/orders/1/clear
+
+
+### Checkout кошика
+POST {{host}}/api/orders/1/checkout

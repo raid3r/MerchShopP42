@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Merch Shop</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <header class="header">
+        <div class="container header-inner">
+            <a class="logo" href="#">MERCH<span>/</span>SHOP</a>
+            <button id="cart-btn" class="cart-btn" aria-label="Кошик">
+                🛒 <span>Кошик</span> <b id="cart-count">0</b>
+            </button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Носи свій фандом</h1>
+            <p>Футболки, худі, кепки та інший мерч.</p>
+        </div>
+    </section>
+
+    <main class="container">
+        <h2 class="section-title">Товари</h2>
+        <div id="products" class="grid"></div>
+    </main>
+
+    <div id="overlay" class="overlay hidden"></div>
+
+    <aside id="cart" class="drawer hidden">
+        <div class="drawer-head">
+            <h2>Ваш кошик</h2>
+            <button id="cart-close" class="icon-btn" aria-label="Закрити">✕</button>
+        </div>
+        <div id="cart-items" class="drawer-body"></div>
+        <div class="drawer-foot">
+            <div class="total"><span>Разом</span><b id="cart-total">0.00 ₴</b></div>
+            <div class="foot-actions">
+                <button id="clear-btn" class="btn btn-ghost">Очистити</button>
+                <button id="checkout-btn" class="btn">Оформити замовлення</button>
+            </div>
+        </div>
+    </aside>
+
+    <div id="modal" class="modal hidden">
+        <div class="modal-card" id="modal-content"></div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
