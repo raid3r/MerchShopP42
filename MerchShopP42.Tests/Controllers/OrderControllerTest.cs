@@ -8,7 +8,7 @@ using MerchShopP42.Models.Validation;
 using MerchShopP42.Models;
 using MerchShopP42.Services;
 
-namespace MerchShopP42.Tests;
+namespace MerchShopP42.Tests.Controllers;
 
 
 public class OrderControllerTest

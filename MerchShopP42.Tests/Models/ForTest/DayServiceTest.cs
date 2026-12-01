@@ -1,6 +1,6 @@
 ﻿using MerchShopP42.Models.ForTest;
 
-namespace MerchShopP42.Tests
+namespace MerchShopP42.Tests.Models.ForTest
 {
     internal class MockSystemClock : ISystemClock
     {
