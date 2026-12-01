@@ -11,7 +11,7 @@ namespace MerchShopP42.Controllers;
 [ApiController]
 [Route("api/orders")]
 public class OrderController(
-       IOrderRepository orderRepository
+       IOrderService orderService
     /*
        MerchShopDb dbContext,
     IMapper mapper,
@@ -135,11 +135,11 @@ public class OrderController(
     //        validationResult.Errors.Add(new FluentValidation.Results.ValidationFailure("Quantity", "Cannot decrease quantity for a product that is not in the cart."));
     //        return BadRequest(validationResult.Errors); // 400 Bad Request
     //    }
-        
+
     //    // Тестування
     //    // Якщо товару немає в кошику і користувач
 
-        
+
 
 
     //    if (existingItem == null)
@@ -232,33 +232,55 @@ POST /api/orders/{id}/items - дозволимо приймати від'ємн�
     [HttpPost("{id:int}/checkout")]
     public async Task<IActionResult> CheckoutOrder([FromRoute] int id)
     {
-        var order = await orderRepository.GetOrderByIdAsync(id);
-        if (order == null)
+        try
+        {
+            await orderService.CheckoutAsync(id);
+            return NoContent(); // 204 No Content
+
+        }
+        catch (KeyNotFoundException)
         {
             return NotFound(); // 404 Not Found
         }
-        if (order.Status == OrderStatus.Placed)
+        catch (InvalidOperationException ex)
         {
-            return Conflict(new { message = "Order has already been placed." }); // 409 Conflict
+            if (ex.Message.Contains("already been placed"))
+            {
+                return Conflict(new { message = ex.Message }); // 409 Conflict
+            }
+            else if (ex.Message.Contains("empty cart"))
+            {
+                return BadRequest(new { message = ex.Message }); // 400 Bad Request
+            }
+            else
+            {
+                return StatusCode(500, new { message = "An unexpected error occurred." }); // 500 Internal Server Error
+            }
         }
-        if (!order.Items.Any())
+        catch (Exception)
         {
-            return BadRequest(new { message = "Cannot checkout an empty cart." }); // 400 Bad Request
+            return StatusCode(500, new { message = "An unexpected error occurred." }); // 500 Internal Server Error
         }
-        order.Status = OrderStatus.Placed;
-        order.PlacedAt = DateTime.UtcNow;
-        await orderRepository.UpdateAsync(order);
-        return NoContent(); // 204 No Content
-
-
-        /*
-         * Зовнігні залезжності
-         * 
-         * База даних: MerchShopDb
-         * 
-         */
-
     }
 
-
 }
+
+/*
+ 
+ Створити тести для меотдів контролера OrderController:
+  
+ public async Task<IActionResult> CheckoutOrder([FromRoute] int id)
+ public async Task<IActionResult> CreateOrder()
+ public async Task<IActionResult> GetOrder(int id)
+
+можна створбювати сервіси, репозиторії, інтерфейси
+
+    
+
+
+public async Task<IActionResult> ChangeOrderItem([FromRoute]int id, [FromBody] ChangeOrderItemDto changeOrderItemDto)
+    public async Task<IActionResult> RemoveOrderItem([FromRoute] int id, [FromRoute] int productId)
+    public async Task<IActionResult> ClearOrderItems([FromRoute] int id)
+    
+  
+ */ 

@@ -21,6 +21,9 @@ builder.Services.AddControllers();
 // Репозиторії
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 
+// Сервіси
+builder.Services.AddScoped<IOrderService, OrderService>();
+
 var app = builder.Build();
 
 
