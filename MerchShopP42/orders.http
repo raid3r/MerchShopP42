@@ -32,4 +32,4 @@ POST {{host}}/api/orders/1/clear
 
 
 ### Checkout кошика
-POST {{host}}/api/orders/1/checkout
+POST {{host}}/api/orders/9999/checkout

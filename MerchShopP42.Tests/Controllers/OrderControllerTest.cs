@@ -13,7 +13,15 @@ namespace MerchShopP42.Tests.Controllers;
 
 public class OrderControllerTest
 {
-
+    /*
+     * Request: POST /api/orders/{id}/checkout
+     * Asp.Net  - FAIL
+     * Controller - OK
+     * Service    - OK
+     * Repository
+     * DbContext
+     * 
+     */
 
     [Fact]
     public async Task CheckoutOrder_Returns409Conflict()

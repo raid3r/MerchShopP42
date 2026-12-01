@@ -37,10 +37,10 @@ app.UseStaticFiles();
 app.MapFallbackToFile("index.html");
 
 app.MapControllers();
-app.MapGet("/api/products", async () =>
-{
-    return Results.Ok(new {Message = "app.MapGet" });
-});
+//app.MapGet("/api/products", async () =>
+//{
+//    return Results.Ok(new {Message = "app.MapGet" });
+//});
 
 app.MapGet("/health", () => "OK");
 
@@ -184,6 +184,15 @@ POST /api/orders/{id}/checkout — статус стає Placed, записує�
 оформлення замовлення
 використай усі методи API. в бекенд змін не вносити.
 якщо методів не вистачає скажи про це
+
+
+---
+Створити юніт-тести для OrderService та OrderController, використовуючи xUnit та Moq.
+
+
+Microsoft.AspNetCore.Mvc.Testing
+Microsoft.EntityFrameworkCore.InMemory
+
 
  */
 
