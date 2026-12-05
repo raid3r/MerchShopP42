@@ -8,4 +8,6 @@ public interface IOrderRepository
 
     public Task UpdateAsync(Order order);
 
+    public Task AddAsync(Order order);
+
 }

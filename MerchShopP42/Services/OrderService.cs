@@ -38,6 +38,19 @@ public class OrderService(IOrderRepository orderRepository): IOrderService
 
     }
 
+    public async Task<Order> CreateOrderAsync()
+    {
+        var newOrder = new Order
+        {
+            Status = OrderStatus.Cart,
+            CreatedAt = DateTime.UtcNow,
+            PlacedAt = null,
+            Items = new List<OrderItem>()
+        };
+        await orderRepository.AddAsync(newOrder);
+        return newOrder;
+    }
+
 }
 
 /*

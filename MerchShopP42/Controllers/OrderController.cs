@@ -11,10 +11,11 @@ namespace MerchShopP42.Controllers;
 [ApiController]
 [Route("api/orders")]
 public class OrderController(
-       IOrderService orderService
+       IOrderService orderService,
+       IMapper mapper
     /*
        MerchShopDb dbContext,
-    IMapper mapper,
+    
     ChangeOrderItemDtoValidator addOrderItemDtoValidator
     */
     ) : ControllerBase
@@ -24,65 +25,32 @@ public class OrderController(
     ///// POST /api/orders — створює порожній кошик, повертає 201 і його id
     ///// </summary>
     ///// <returns></returns>
-    //[HttpPost]
-    //public async Task<IActionResult> CreateOrder()
-    //{
-    //    var order = new Order() { 
-    //        Status = OrderStatus.Cart,
-    //        CreatedAt = DateTime.UtcNow,
-    //        PlacedAt = null
-    //    };
-    //    dbContext.Orders.Add(order);
-    //    await dbContext.SaveChangesAsync();
-    //    return CreatedAtAction(nameof(GetOrder), new { id = order.Id }, new { id = order.Id });
-    //}
+    [HttpPost]
+    public async Task<IActionResult> CreateOrder()
+    {
+        var order = await orderService.CreateOrderAsync();
+        return CreatedAtAction(nameof(GetOrder), new { id = order.Id }, new { id = order.Id });
+    }
 
+    /// <summary>
+    /// GET /api/orders/{id} — перегляд кошика (OrderDto): позиції з назвою, кількістю, ціною 
+    /// та сумою рядка + загальна сума
+    /// </summary>
+    /// <param name="id">ІД замовлення</param>
+    /// <returns>Замовлення</returns>
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> GetOrder(int id)
+    {
+        var order = await orderService.GetOrderByIdAsync(id);
 
-    //private async Task<Order?> GetOrderByIdAsync(int id)
-    //{
-    //    return await dbContext.Orders
-    //        .Include(o => o.Items)
-    //        .ThenInclude(i => i.Product)
-    //        .FirstOrDefaultAsync(o => o.Id == id);
-    //}
+        if (order == null)
+        {
+            return NotFound();
+        }
 
-    ///// <summary>
-    ///// GET /api/orders/{id} — перегляд кошика (OrderDto): позиції з назвою, кількістю, ціною 
-    ///// та сумою рядка + загальна сума
-    ///// </summary>
-    ///// <param name="id">ІД замовлення</param>
-    ///// <returns>Замовлення</returns>
-    //[HttpGet("{id:int}")]
-    //public async Task<IActionResult> GetOrder(int id)
-    //{
-    //    //var user = await GetCurrentUserAsync();
-    //    //if (user.Role == UserRole.Admin)
-    //    //{
-    //    //    // обробка запиту для адміністратора
-    //    //}
-    //    //else if (user.Role == UserRole.Manager)
-    //    //{
-    //    //    // обробка запиту для менеджера
-    //    //}
-    //    //else if (user.Role == UserRole.User)
-    //    //{
-    //    //    // обробка запиту для звичайного користувача
-    //    //}
-    //    //else
-    //    //{
-    //    //    return Forbid(); // 403 Forbidden
-    //    //}
-
-    //    var order = await GetOrderByIdAsync(id);
-
-    //    if (order == null)
-    //    {
-    //        return NotFound();
-    //    }
-
-    //    var orderDto = mapper.Map<OrderDto>(order);
-    //    return Ok(orderDto);
-    //}
+        var orderDto = mapper.Map<OrderDto>(order);
+        return Ok(orderDto);
+    }
 
     ///// <summary>
     ///// POST /api/orders/{id}/items — додає позицію до кошика. Якщо товар уже є в кошику, збільшує кількість

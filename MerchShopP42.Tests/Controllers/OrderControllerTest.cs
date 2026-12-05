@@ -34,7 +34,8 @@ public class OrderControllerTest
         // викидає виключення, яке ми очікуємо для 409 Conflict
 
         var controller = new OrderController(       
-            orderService: orderService.Object
+            orderService: orderService.Object,
+            mapper: Mock.Of<IMapper>() // Мок для IMapper, якщо він потрібен у конструкторі
             );
 
 
@@ -54,7 +55,8 @@ public class OrderControllerTest
             .ThrowsAsync(new InvalidOperationException("Cannot checkout an empty cart."));
 
         var controller = new OrderController(
-            orderService: orderService.Object
+            orderService: orderService.Object,
+            mapper: Mock.Of<IMapper>() // Мок для IMapper, якщо він потрібен у конструкторі
             );
 
         var result = await controller.CheckoutOrder(orderId);
@@ -73,7 +75,8 @@ public class OrderControllerTest
             .ThrowsAsync(new KeyNotFoundException($"Order with ID {orderId} not found."));
 
         var controller = new OrderController(
-            orderService: orderService.Object
+            orderService: orderService.Object,
+            mapper: Mock.Of<IMapper>() // Мок для IMapper, якщо він потрібен у конструкторі
             );
 
         var result = await controller.CheckoutOrder(orderId);
@@ -92,7 +95,8 @@ public class OrderControllerTest
 
 
         var controller = new OrderController(
-            orderService: orderService.Object
+            orderService: orderService.Object,
+            mapper: Mock.Of<IMapper>() // Мок для IMapper, якщо він потрібен у конструкторі
             );
 
         var result = await controller.CheckoutOrder(orderId);
