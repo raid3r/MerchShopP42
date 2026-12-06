@@ -5,11 +5,14 @@ using Microsoft.EntityFrameworkCore;
 using AutoMapper;
 using MerchShopP42.Models.Validation;
 using MerchShopP42.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 
 namespace MerchShopP42.Controllers;
 
 [ApiController]
 [Route("api/orders")]
+[Authorize]
 public class OrderController(
        IOrderService orderService,
        IMapper mapper

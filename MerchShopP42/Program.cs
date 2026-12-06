@@ -2,6 +2,7 @@ using MerchShopP42.Models;
 using FluentValidation;
 using MerchShopP42.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +10,37 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<MerchShopDb>(options =>
     options.UseSqlite(connectionString));
+
+// Identity
+builder.Services.AddIdentityCore<AppUser>(options =>
+{
+    options.Lockout.MaxFailedAccessAttempts = 3;
+
+    // Налаштування пароля - вимоги до складності пароля
+    options.Password.RequireDigit = false;
+    options.Password.RequireLowercase = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequiredLength = 4;
+    options.Password.RequiredUniqueChars = 0;
+
+    options.User.RequireUniqueEmail = true;
+    
+    options.SignIn.RequireConfirmedAccount = false;
+    options.SignIn.RequireConfirmedEmail = false;
+    options.SignIn.RequireConfirmedPhoneNumber = false;
+})
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<MerchShopDb>()
+    .AddSignInManager();
+
+
+builder.Services
+    .AddAuthentication(IdentityConstants.BearerScheme)
+    .AddBearerToken(IdentityConstants.BearerScheme);
+
+// Authorization: Bearer YOUR_TOKEN
+
 
 // AutoMapper
 builder.Services.AddAutoMapper(o => { }, typeof(Program));
@@ -25,6 +57,9 @@ builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 
 var app = builder.Build();
+
+app.UseAuthentication(); // розуміє який користувач робить запит, перевіряє токен і роль користувача
+app.UseAuthorization(); // перевіряє чи користувач має доступ до цього ресурсу
 
 
 // /api/products -> ProductController -> GetProducts()
@@ -70,45 +105,45 @@ m0(ctx, m1) заповнюємо context даними з запита
 
  */
 
-app.UseAuthentication(); // розуміє який користувач робить запит, перевіряє токен і роль користувача
-app.UseAuthorization(); // перевіряє чи користувач має доступ до цього ресурсу
+//app.UseAuthentication(); // розуміє який користувач робить запит, перевіряє токен і роль користувача
+//app.UseAuthorization(); // перевіряє чи користувач має доступ до цього ресурсу
 
 // own_router - це власний middleware, який перевіряє роль користувача і перенаправляє на різні маршрути в залежності від ролі
-app.Use(async (context, next) =>
-{
+//app.Use(async (context, next) =>
+//{
 
 
-    ///api/test/?page=1&pageSize=10
-    if (context.Items["UserRole"]?.ToString() == "Admin" &&
-    context.Request.Path.StartsWithSegments("/api/test", out var remainingPath))
-    {
-        // Логіка для адміністратора
-        context.Request.Path = "/api/test/admin" + remainingPath; // Перенаправляємо на маршрут для адміністратора
-    }
+//    ///api/test/?page=1&pageSize=10
+//    if (context.Items["UserRole"]?.ToString() == "Admin" &&
+//    context.Request.Path.StartsWithSegments("/api/test", out var remainingPath))
+//    {
+//        // Логіка для адміністратора
+//        context.Request.Path = "/api/test/admin" + remainingPath; // Перенаправляємо на маршрут для адміністратора
+//    }
 
-    //var endpoints = context.GetEndpoint();
-
-
-    // Логіка обробника
-    await next.Invoke();
-});
-
-// own_auth - це власний middleware, який перевіряє токен і роль користувача
-app.Use(async (context, next) =>
-{
-    //X-Role: Admin
-    var roleHeader = context.Request.Headers["X-Role"].FirstOrDefault();
-    if (roleHeader == "Admin")
-    {
-        context.Items["UserRole"] = "Admin";
-    }
-    // Логіка обробника
-    await next.Invoke();
-});
+//    //var endpoints = context.GetEndpoint();
 
 
+//    // Логіка обробника
+//    await next.Invoke();
+//});
 
-app.UseRouting();
+//// own_auth - це власний middleware, який перевіряє токен і роль користувача
+//app.Use(async (context, next) =>
+//{
+//    //X-Role: Admin
+//    var roleHeader = context.Request.Headers["X-Role"].FirstOrDefault();
+//    if (roleHeader == "Admin")
+//    {
+//        context.Items["UserRole"] = "Admin";
+//    }
+//    // Логіка обробника
+//    await next.Invoke();
+//});
+
+
+
+//app.UseRouting();
 
 
 app.Run();
@@ -192,6 +227,11 @@ POST /api/orders/{id}/checkout — статус стає Placed, записує�
 
 Microsoft.AspNetCore.Mvc.Testing
 Microsoft.EntityFrameworkCore.InMemory
+
+
+ASP.NET Identity + Microsoft.AspNetCore.Identity.EntityFrameworkCore                          + JWT
+
+
 
 
  */

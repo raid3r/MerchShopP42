@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+/MerchShopP42/merchshop.db
+/MerchShopP42/merchshop.db-shm
+/MerchShopP42/merchshop.db-wal

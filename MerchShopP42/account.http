@@ -1,0 +1,28 @@
+@host = https://localhost:7163
+
+### Register a new user
+POST {{host}}/api/account/register
+Content-Type: application/json
+
+{
+    "email": "test1@test.com",
+    "password": "1111",
+    "displayName": "Test User 1"
+}
+
+### Login an existing user
+
+
+# @name login
+POST {{host}}/api/account/login
+Content-Type: application/json
+
+{
+    "email": "test1@test.com",
+    "password": "1111"
+}
+
+### Створення порожнього кошика
+POST {{host}}/api/orders
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
