@@ -22,7 +22,15 @@ Content-Type: application/json
     "password": "1111"
 }
 
+###
+GET {{host}}/api/account/me
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
 ### Створення порожнього кошика
 POST {{host}}/api/orders
 Authorization: Bearer {{login.response.body.$.accessToken}}
 
+
+###
+GET {{host}}/api/orders/4
+Authorization: Bearer {{login.response.body.$.accessToken}}

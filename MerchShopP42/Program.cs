@@ -3,6 +3,7 @@ using FluentValidation;
 using MerchShopP42.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,9 +36,36 @@ builder.Services.AddIdentityCore<AppUser>(options =>
     .AddSignInManager();
 
 
+// JWT Authentication
+// Secret key for signing JWT tokens 
+
+var jwtKey = builder.Configuration["Jwt:Key"];
+var jwtIssuer = builder.Configuration["Jwt:Issuer"];
+var jwtAudience = builder.Configuration["Jwt:Audience"];
+
+
 builder.Services
-    .AddAuthentication(IdentityConstants.BearerScheme)
-    .AddBearerToken(IdentityConstants.BearerScheme);
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtIssuer,
+
+            ValidateAudience = true,
+            ValidAudience = jwtAudience,
+            ValidateLifetime = true,
+
+            ValidateIssuerSigningKey = true,
+            ClockSkew = TimeSpan.FromSeconds(30), // Додатковий час для перевірки терміну дії токена
+
+            IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(jwtKey)),
+        };
+    });
+
+builder.Services.AddAuthorization();
+builder.Services.AddScoped<TokenService>();
 
 // Authorization: Bearer YOUR_TOKEN
 
@@ -231,6 +259,26 @@ Microsoft.EntityFrameworkCore.InMemory
 
 ASP.NET Identity + Microsoft.AspNetCore.Identity.EntityFrameworkCore                          + JWT
 
+
+Microsoft.AspNetCore.Authentication.JwtBearer
+
+
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJlOTRjOWVmYS1hN2ZmLTRmYzYtODhlYi1mOWZmMWE0ZDE4ZWUiLCJlbWFpbCI6InRlc3QxQHRlc3QuY29tIiwiRGlzcGxheU5hbWUiOiJUZXN0IFVzZXIgMSIsImp0aSI6ImRmYmI2NWFiLWI3Y2MtNDkyNy05YmZmLWEzYmQ4ODRjNTNkNyIsImV4cCI6MTc5Njc1NTA1NCwiaXNzIjoiTWVyY2hTaG9wUDQyIiwiYXVkIjoid3d3Lm1lcmNoc2hvcHA0Mi5jb20ifQ.S4OhhuhyXk2WAk93ep3Rm_phyUsygVVZaZtk0FKDu50
+
+
+header: алгоритм підпису
+
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9
+.
+
+payload: вміст даних
+
+eyJzdWIiOiJlOTRjOWVmYS1hN2ZmLTRmYzYtODhlYi1mOWZmMWE0ZDE4ZWUiLCJlbWFpbCI6InRlc3QxQHRlc3QuY29tIiwiRGlzcGxheU5hbWUiOiJUZXN0IFVzZXIgMSIsImp0aSI6ImRmYmI2NWFiLWI3Y2MtNDkyNy05YmZmLWEzYmQ4ODRjNTNkNyIsImV4cCI6MTc5Njc1NTA1NCwiaXNzIjoiTWVyY2hTaG9wUDQyIiwiYXVkIjoid3d3Lm1lcmNoc2hvcHA0Mi5jb20ifQ
+.
+
+signature: контрольний хеш, створений HMACSHA256(заголовок + дані + секретний ключ)
+
+S4OhhuhyXk2WAk93ep3Rm_phyUsygVVZaZtk0FKDu50
 
 
 

@@ -2,6 +2,9 @@
 using Microsoft.AspNetCore.Mvc;
 using MerchShopP42.Models;
 using MerchShopP42.Models.DTO;
+using MerchShopP42.Services;
+using Microsoft.AspNetCore.Authorization;
+using System.IdentityModel.Tokens.Jwt;
 
 namespace MerchShopP42.Controllers;
 
@@ -9,7 +12,8 @@ namespace MerchShopP42.Controllers;
 [Route("api/[controller]")]
 public class AccountController(
     UserManager<AppUser> userManager,
-    SignInManager<AppUser> signInManager
+    SignInManager<AppUser> signInManager,
+    TokenService tokenService
     ) : ControllerBase
 {
     // register
@@ -17,8 +21,6 @@ public class AccountController(
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] RegisterDto registerDto)
     {
-        signInManager.AuthenticationScheme = IdentityConstants.BearerScheme;
-
         var user = new AppUser
         {
             UserName = registerDto.Email,
@@ -33,11 +35,11 @@ public class AccountController(
             var validationErrors = result.Errors.Select(e => e.Description).ToList();
             return BadRequest(new { Errors = validationErrors });
         }
-
-        await signInManager.PasswordSignInAsync(user, registerDto.Password, 
-            isPersistent: false, lockoutOnFailure: false);
-                
-        return new EmptyResult(); // Вже записано токен в відповідь
+        
+        return Ok(new AuthResultDto
+        {
+            Token = await tokenService.GenerateTokenAsync(user)
+        });
     }
 
 
@@ -45,16 +47,50 @@ public class AccountController(
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
     {
-        signInManager.AuthenticationScheme = IdentityConstants.BearerScheme;
+        var user = await userManager.FindByEmailAsync(loginDto.Email);
 
-        var result = await signInManager.PasswordSignInAsync(loginDto.Email, loginDto.Password,
-            isPersistent: false, lockoutOnFailure: false);
-        if (!result.Succeeded)
+        if (user is null)
         {
             return Unauthorized(new { Error = "Invalid email or password." });
         }
-        return new EmptyResult(); // Вже записано токен в відповідь
+
+        var checkPasswordResult = await signInManager.CheckPasswordSignInAsync(user, loginDto.Password, false);
+
+        if (!checkPasswordResult.Succeeded)
+        {
+            return Unauthorized(new { Error = "Invalid email or password." });
+        }
+
+        return Ok(new AuthResultDto
+        {
+            Token = await tokenService.GenerateTokenAsync(user!)
+        });
     }
+
+
+    [Authorize]
+    [HttpGet("me")]
+    public async Task<IActionResult> GetCurrentUser()
+    {
+        var userId = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+        if (userId == null)
+        {
+            return Unauthorized();
+        }
+        var user = await userManager.FindByIdAsync(userId);
+        if (user == null)
+        {
+            return NotFound();
+        }
+        var userDto = new UserDto
+        {
+            Id = user.Id,
+            DisplayName = user.DisplayName ?? string.Empty,
+            Email = user.Email ?? string.Empty
+        };
+        return Ok(userDto);
+    }
+
 
 
 
