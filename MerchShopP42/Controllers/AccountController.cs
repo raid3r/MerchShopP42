@@ -97,12 +97,35 @@ public class AccountController(
     }
 
 
+    // POST api/account/remove-role?email={email}&role={role}
+    [Authorize(Policy = "BackDoorPolicy")]
+    [HttpPost("remove-role")]
+    public async Task<IActionResult> RemoveRole([FromQuery] string email, [FromQuery] string role)
+    {
+        var user = await userManager.FindByEmailAsync(email);
+        if (user == null)
+        {
+            return NotFound(new { Error = "User not found." });
+        }
+        var awailableRoles = new List<string> { Roles.User, Roles.Manager, Roles.Admin };
+        if (!awailableRoles.Contains(role))
+        {
+            return BadRequest(new { Error = "Invalid role." });
+        }
+        var result = await userManager.RemoveFromRoleAsync(user, role);
+        if (!result.Succeeded)
+        {
+            var validationErrors = result.Errors.Select(e => e.Description).ToList();
+            return BadRequest(new { Errors = validationErrors });
+        }
+        return Ok(new { Message = $"Role {role} removed successfully." });
+    }
 
-    // add maneger role to user by email
-    // POST api/account/add-manager-role?email={email}&role={role}
+
+    // POST api/account/add-role?email={email}&role={role}
     [Authorize(Policy = "BackDoorPolicy")]
     [HttpPost("add-role")]
-    public async Task<IActionResult> AddManagerRole([FromQuery] string email, [FromQuery] string role)
+    public async Task<IActionResult> AddRole([FromQuery] string email, [FromQuery] string role)
     {
         var user = await userManager.FindByEmailAsync(email);
         if (user == null)
