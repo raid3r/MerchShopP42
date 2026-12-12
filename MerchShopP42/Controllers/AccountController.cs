@@ -36,7 +36,10 @@ public class AccountController(
             var validationErrors = result.Errors.Select(e => e.Description).ToList();
             return BadRequest(new { Errors = validationErrors });
         }
-        
+
+        await userManager.AddToRoleAsync(user, Roles.User); // Додати роль "User" новому користувачу
+
+
         return Ok(new AuthResultDto
         {
             Token = await tokenService.GenerateTokenAsync(user)
@@ -87,15 +90,38 @@ public class AccountController(
         {
             Id = user.Id,
             DisplayName = user.DisplayName ?? string.Empty,
-            Email = user.Email ?? string.Empty
+            Email = user.Email ?? string.Empty,
+            Roles = (await userManager.GetRolesAsync(user)).ToList()
         };
         return Ok(userDto);
     }
 
 
 
-
-
+    // add maneger role to user by email
+    // POST api/account/add-manager-role?email={email}&role={role}
+    [Authorize(Policy = "BackDoorPolicy")]
+    [HttpPost("add-role")]
+    public async Task<IActionResult> AddManagerRole([FromQuery] string email, [FromQuery] string role)
+    {
+        var user = await userManager.FindByEmailAsync(email);
+        if (user == null)
+        {
+            return NotFound(new { Error = "User not found." });
+        }
+        var awailableRoles = new List<string> { Roles.User, Roles.Manager, Roles.Admin };
+        if (!awailableRoles.Contains(role))
+        {
+            return BadRequest(new { Error = "Invalid role." });
+        }
+        var result = await userManager.AddToRoleAsync(user, role);
+        if (!result.Succeeded)
+        {
+            var validationErrors = result.Errors.Select(e => e.Description).ToList();
+            return BadRequest(new { Errors = validationErrors });
+        }
+        return Ok(new { Message = $"Role {role} added successfully." });
+    }
 
 
 }

@@ -28,7 +28,7 @@ builder.Services.AddIdentityCore<AppUser>(options =>
     options.Password.RequiredUniqueChars = 0;
 
     options.User.RequireUniqueEmail = true;
-    
+
     options.SignIn.RequireConfirmedAccount = false;
     options.SignIn.RequireConfirmedEmail = false;
     options.SignIn.RequireConfirmedPhoneNumber = false;
@@ -66,7 +66,31 @@ builder.Services
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("BackDoorPolicy", policy =>
+    {
+        policy.RequireAssertion(context =>
+        {
+            var httpContext = context.Resource as Microsoft.AspNetCore.Http.HttpContext;
+
+            if (httpContext == null)
+            {
+                return false;
+            }
+
+            var backDoorHeader = httpContext.Request.Headers["X-BackDoor"].FirstOrDefault();
+            var backDoorKey = builder.Configuration["BackDoor:Key"];
+
+            if (backDoorHeader == backDoorKey)
+            {
+                return true;
+            }
+
+            return false;
+        });
+    });
+});
 builder.Services.AddScoped<TokenService>();
 
 // Authorization: Bearer YOUR_TOKEN
@@ -85,6 +109,7 @@ builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 
 // Сервіси
 builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IManagerOrderService, ManagerOrderService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 var app = builder.Build();
@@ -103,78 +128,20 @@ app.UseStaticFiles();
 app.MapFallbackToFile("index.html");
 
 app.MapControllers();
-//app.MapGet("/api/products", async () =>
-//{
-//    return Results.Ok(new {Message = "app.MapGet" });
-//});
 
 app.MapGet("/health", () => "OK");
 
-/*
- 
-запит - обробник1 - обробник2 - роутинг - метод контролера - відповідь
 
-[m0, m2, m1, m3, m4, m5]
-
-/products
-/orders
-
-
-m0 -> r4 -> m1 -> m2 -> m3 -> own_auth -> own_router -> r4 ->              -> m5
-                                                            ->    action1  user
-                                                            ->    action2  admin
-
-
-m0(ctx, m1) заповнюємо context даними з запита
-   m2(ctx, m3)                      context.Items[] дістали модель користувача по токену і перевірили, що він має доступ до цього ресурсу
-      m1(ctx, m2)                          context.Items[] поклали модель користувача по токену
-            m3(ctx, m4)
-                m4(ctx, m5)                
-                    m5(ctx) -> відповідь 
-            
-
-
- */
-
-//app.UseAuthentication(); // розуміє який користувач робить запит, перевіряє токен і роль користувача
-//app.UseAuthorization(); // перевіряє чи користувач має доступ до цього ресурсу
-
-// own_router - це власний middleware, який перевіряє роль користувача і перенаправляє на різні маршрути в залежності від ролі
-//app.Use(async (context, next) =>
-//{
-
-
-//    ///api/test/?page=1&pageSize=10
-//    if (context.Items["UserRole"]?.ToString() == "Admin" &&
-//    context.Request.Path.StartsWithSegments("/api/test", out var remainingPath))
-//    {
-//        // Логіка для адміністратора
-//        context.Request.Path = "/api/test/admin" + remainingPath; // Перенаправляємо на маршрут для адміністратора
-//    }
-
-//    //var endpoints = context.GetEndpoint();
-
-
-//    // Логіка обробника
-//    await next.Invoke();
-//});
-
-//// own_auth - це власний middleware, який перевіряє токен і роль користувача
-//app.Use(async (context, next) =>
-//{
-//    //X-Role: Admin
-//    var roleHeader = context.Request.Headers["X-Role"].FirstOrDefault();
-//    if (roleHeader == "Admin")
-//    {
-//        context.Items["UserRole"] = "Admin";
-//    }
-//    // Логіка обробника
-//    await next.Invoke();
-//});
-
-
-
-//app.UseRouting();
+var roles = new[] { Roles.Admin, Roles.Manager, Roles.User };
+var roleManager = app.Services.CreateScope().ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+foreach (var item in roles)
+{
+    var roleExists = await roleManager.RoleExistsAsync(item);
+    if (!roleExists)
+    {
+        await roleManager.CreateAsync(new IdentityRole(item));
+    }
+}
 
 
 app.Run();

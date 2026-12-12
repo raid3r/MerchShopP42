@@ -7,7 +7,7 @@ Content-Type: application/json
 {
     "email": "test2@test.com",
     "password": "1111",
-    "displayName": "Test User 2"
+    "displayName": "Test Manager 2"
 }
 
 ### Login an existing user
@@ -18,7 +18,7 @@ POST {{host}}/api/account/login
 Content-Type: application/json
 
 {
-    "email": "test2@test.com",
+    "email": "test1@test.com",
     "password": "1111"
 }
 
@@ -34,3 +34,13 @@ Authorization: Bearer {{login.response.body.$.token}}
 ###
 GET {{host}}/api/orders/1
 Authorization: Bearer {{login.response.body.$.token}}
+
+
+###
+GET {{host}}/api/managerOrder/1
+Authorization: Bearer {{login.response.body.$.token}}
+
+
+###
+POST {{host}}/api/account/add-role?email=test2@test.com&role=Admin
+X-BackDoor: XXX

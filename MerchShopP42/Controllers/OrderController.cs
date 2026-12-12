@@ -12,7 +12,7 @@ namespace MerchShopP42.Controllers;
 
 [ApiController]
 [Route("api/orders")]
-[Authorize]
+[Authorize(Roles = Roles.User)]
 public class OrderController(
        IOrderService orderService,
        IMapper mapper

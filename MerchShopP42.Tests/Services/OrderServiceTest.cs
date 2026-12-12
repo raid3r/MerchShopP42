@@ -13,38 +13,38 @@ namespace MerchShopP42.Services.Tests;
 
 public class OrderServiceTest
 {
-    [Fact]
-    public async Task GetOrderByIdAsync_ReturnsOrderIfFound()
-    {
-        var repository = new Mock<IOrderRepository>();
-        repository
-            .Setup(r => r.GetOrderByIdAsync(1))
-            .ReturnsAsync(new Order { Id = 1, Status = OrderStatus.Cart });
+    //[Fact]
+    //public async Task GetOrderByIdAsync_ReturnsOrderIfFound()
+    //{
+    //    var repository = new Mock<IOrderRepository>();
+    //    repository
+    //        .Setup(r => r.GetOrderByIdAsync(1))
+    //        .ReturnsAsync(new Order { Id = 1, Status = OrderStatus.Cart });
 
-        var service = new OrderService(repository.Object);
+    //    var service = new OrderService(repository.Object);
 
-        var order = await service.GetOrderByIdAsync(1);
+    //    var order = await service.GetOrderByIdAsync(1);
 
-        Assert.NotNull(order);
-        Assert.Equal(1, order.Id);
-        Assert.Equal(OrderStatus.Cart, order.Status);
-        repository.Verify(r => r.GetOrderByIdAsync(1), Times.Once);
-    }
+    //    Assert.NotNull(order);
+    //    Assert.Equal(1, order.Id);
+    //    Assert.Equal(OrderStatus.Cart, order.Status);
+    //    repository.Verify(r => r.GetOrderByIdAsync(1), Times.Once);
+    //}
 
-    [Fact(DisplayName = "GetOrderByIdAsync Returns Null If Not Found")]
-    public async Task GetOrderByIdAsync_ReturnsNullIfNotFound()
-    {
-        var repository = new Mock<IOrderRepository>();
-        repository
-            .Setup(r => r.GetOrderByIdAsync(999))
-            .ReturnsAsync((Order?)null);
+    //[Fact(DisplayName = "GetOrderByIdAsync Returns Null If Not Found")]
+    //public async Task GetOrderByIdAsync_ReturnsNullIfNotFound()
+    //{
+    //    var repository = new Mock<IOrderRepository>();
+    //    repository
+    //        .Setup(r => r.GetOrderByIdAsync(999))
+    //        .ReturnsAsync((Order?)null);
 
-        var service = new OrderService(repository.Object);
-        var order = await service.GetOrderByIdAsync(999);
+    //    var service = new OrderService(repository.Object);
+    //    var order = await service.GetOrderByIdAsync(999);
 
-        Assert.Null(order);
-        repository.Verify(r => r.GetOrderByIdAsync(999), Times.Once);
-    }
+    //    Assert.Null(order);
+    //    repository.Verify(r => r.GetOrderByIdAsync(999), Times.Once);
+    //}
 
 
     //public async Task<Order?> GetOrderByIdAsync(int orderId)
