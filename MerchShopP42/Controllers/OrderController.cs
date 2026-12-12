@@ -44,17 +44,23 @@ public class OrderController(
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetOrder(int id)
     {
-        var order = await orderService.GetOrderByIdAsync(id);
-
-        if (order == null)
+        try
         {
-            return NotFound();
+            var order = await orderService.GetOrderByIdAsync(id);
+
+            if (order == null)
+            {
+                return NotFound();
+            }
+
+            var orderDto = mapper.Map<OrderDto>(order);
+            return Ok(orderDto);
         }
-
-        var orderDto = mapper.Map<OrderDto>(order);
-        return Ok(orderDto);
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid(); // 403 Forbidden
+        }
     }
-
     ///// <summary>
     ///// POST /api/orders/{id}/items — додає позицію до кошика. Якщо товар уже є в кошику, збільшує кількість
     ///// </summary>
@@ -208,6 +214,10 @@ POST /api/orders/{id}/items - дозволимо приймати від'ємн�
             await orderService.CheckoutAsync(id);
             return NoContent(); // 204 No Content
 
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid(); // 403 Forbidden
         }
         catch (KeyNotFoundException)
         {

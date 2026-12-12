@@ -1,4 +1,6 @@
-﻿namespace MerchShopP42.Models;
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace MerchShopP42.Models;
 
 // OrderStatus::Cart / OrderStatus::Placed
 /// <summary>
@@ -18,4 +20,9 @@ public class Order
     public DateTime CreatedAt { get; set; }
     public DateTime? PlacedAt { get; set; }
     public List<OrderItem> Items { get; set; } = new List<OrderItem>();
+
+    public string UserId { get; set; } = null!; // Foreign key to AppUser
+    [ForeignKey("UserId")]
+    public virtual AppUser User { get; set; } = null!; // Navigation property to AppUser
+
 }

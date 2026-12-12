@@ -13,7 +13,8 @@ namespace MerchShopP42.Controllers;
 public class AccountController(
     UserManager<AppUser> userManager,
     SignInManager<AppUser> signInManager,
-    TokenService tokenService
+    TokenService tokenService,
+    ICurrentUserService currentUserService
     ) : ControllerBase
 {
     // register
@@ -72,7 +73,7 @@ public class AccountController(
     [HttpGet("me")]
     public async Task<IActionResult> GetCurrentUser()
     {
-        var userId = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+        var userId = currentUserService.UserId;
         if (userId == null)
         {
             return Unauthorized();

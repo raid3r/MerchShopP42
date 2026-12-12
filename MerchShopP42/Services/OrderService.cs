@@ -2,11 +2,19 @@
 
 namespace MerchShopP42.Services;
 
-public class OrderService(IOrderRepository orderRepository): IOrderService
+public class OrderService(
+    IOrderRepository orderRepository,
+    ICurrentUserService currentUserService
+    ) : IOrderService
 {
     public async Task<Order?> GetOrderByIdAsync(int orderId)
     {
-        return await orderRepository.GetOrderByIdAsync(orderId);
+        var order = await orderRepository.GetOrderByIdAsync(orderId);
+        if (order?.UserId != currentUserService.UserId)
+        {
+            throw new UnauthorizedAccessException("You are not authorized to access this order."); // 403 Forbidden
+        }
+        return order;
     }
 
     public async Task CheckoutAsync(int orderId)
@@ -45,7 +53,8 @@ public class OrderService(IOrderRepository orderRepository): IOrderService
             Status = OrderStatus.Cart,
             CreatedAt = DateTime.UtcNow,
             PlacedAt = null,
-            Items = new List<OrderItem>()
+            Items = new List<OrderItem>(),
+            UserId = currentUserService.UserId ?? throw new InvalidOperationException("Unknown user.")
         };
         await orderRepository.AddAsync(newOrder);
         return newOrder;

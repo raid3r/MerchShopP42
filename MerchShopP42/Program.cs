@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddHttpContextAccessor();
+
 // База даних (EF Core, SQLite)
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<MerchShopDb>(options =>
@@ -83,6 +85,7 @@ builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 
 // Сервіси
 builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 var app = builder.Build();
 
@@ -281,6 +284,10 @@ signature: контрольний хеш, створений HMACSHA256(заго
 S4OhhuhyXk2WAk93ep3Rm_phyUsygVVZaZtk0FKDu50
 
 
+
+Додати пакет Microsoft.AspNetCore.Authentication.JwtBearer
+
+Переробити авторизацію на JWT токени 
 
  */
 
